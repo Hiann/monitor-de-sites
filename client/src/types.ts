@@ -15,6 +15,13 @@ export interface Site {
   uptime_7d?: number | null;
   avg_response_24h?: number | null;
   incidents_7d?: number;
+  recent?: RecentCheck[];
+}
+
+export interface RecentCheck {
+  ok: boolean;
+  response_ms: number | null;
+  checked_at: string;
 }
 
 export interface SiteInput {
@@ -39,3 +46,5 @@ export interface Incident {
   ended_at: string | null;
   reason: string;
 }
+
+export type Filter = 'all' | 'up' | 'down' | 'paused';

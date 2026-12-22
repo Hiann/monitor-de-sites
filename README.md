@@ -10,8 +10,14 @@ Aplicação full stack que verifica de tempos em tempos se os sites cadastrados 
 - Verificação automática em segundo plano. Um site só é marcado como fora do ar depois de falhas seguidas (2 por padrão), para não gerar alarme por uma oscilação de rede.
 - Registro de incidentes: quando começou, quanto tempo durou e o motivo (timeout, erro HTTP, DNS etc.).
 - Alertas de queda e de volta por e-mail (SMTP) e Telegram. Todo alerta enviado fica registrado no banco.
-- Painel em React com resumo geral, uptime de 24 horas e de 7 dias, tempo médio de resposta, gráfico das últimas verificações e lista de incidentes. Atualiza sozinho a cada 15 segundos.
-- Botão "Verificar agora" para testar um site na hora.
+- Painel em React que atualiza sozinho a cada 15 segundos, com:
+  - cards de resumo (sites no ar, fora do ar, uptime e resposta média);
+  - barra com as últimas 30 verificações de cada site, no estilo das páginas de status;
+  - minigráfico do tempo de resposta em cada linha;
+  - filtros (todos, no ar, fora do ar, pausados) e busca por nome ou endereço;
+  - detalhes de cada site com gráfico de resposta, falhas marcadas e linha do tempo dos incidentes;
+  - cadastro e edição em janela modal, avisos de confirmação e layout responsivo.
+- Ações rápidas em cada site: verificar agora, pausar ou retomar, editar, abrir e remover.
 - Limpeza automática das verificações antigas (30 dias por padrão).
 
 ## Tecnologias
@@ -31,7 +37,7 @@ monitor-de-sites/
 ├── client/                      # Front-end React
 │   ├── src/
 │   │   ├── api/client.ts        # Chamadas à API
-│   │   ├── components/          # Cards, formulário, gráfico, detalhes
+│   │   ├── components/          # Linha do site, barra de uptime, gráficos, modal, avisos
 │   │   ├── hooks/useSites.ts    # Carrega e atualiza a lista de sites
 │   │   ├── utils/format.ts      # Datas, duração e porcentagens
 │   │   ├── App.tsx
@@ -146,7 +152,7 @@ Os alertas são opcionais. Sem configuração, eles aparecem apenas no log do se
 | Método | Rota | Descrição |
 | --- | --- | --- |
 | `GET` | `/api/health` | Status da API e do banco |
-| `GET` | `/api/sites` | Lista os sites com o resumo de uptime |
+| `GET` | `/api/sites` | Lista os sites com o resumo de uptime e as últimas 30 verificações |
 | `POST` | `/api/sites` | Cadastra um site e já faz a primeira verificação |
 | `PUT` | `/api/sites/:id` | Edita nome, URL, intervalo ou pausa |
 | `DELETE` | `/api/sites/:id` | Remove o site e o histórico dele |

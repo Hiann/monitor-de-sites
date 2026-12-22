@@ -9,11 +9,13 @@ export function useSites() {
   const [sites, setSites] = useState<Site[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       setSites(await api.listSites());
       setError(null);
+      setUpdatedAt(new Date());
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -27,5 +29,5 @@ export function useSites() {
     return () => clearInterval(timer);
   }, [refresh]);
 
-  return { sites, loading, error, refresh };
+  return { sites, loading, error, refresh, updatedAt };
 }

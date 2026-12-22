@@ -79,6 +79,7 @@ test('calcula o uptime das últimas 24h pela view de resumo', async () => {
   const listed = (await repo.listSites()).find((s) => s.id === current.id)!;
   assert.equal(listed.uptime_24h, 75);
   assert.equal(listed.avg_response_24h, 110);
+  assert.deepEqual(listed.recent.map((c) => c.ok), [true, true, true, false]);
 });
 
 test('dueSites respeita o intervalo e ignora sites pausados', async () => {

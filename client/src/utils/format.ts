@@ -29,5 +29,18 @@ export function formatInterval(seconds: number): string {
 }
 
 export function formatUptime(value: number | null | undefined): string {
-  return value == null ? '—' : `${value.toFixed(value === 100 ? 0 : 2)}%`;
+  if (value == null) return '—';
+  return `${Number.isInteger(value) ? value : value.toFixed(1).replace('.', ',')}%`;
+}
+
+export function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+export function hostname(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
 }

@@ -1,6 +1,6 @@
 import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import type { Pool } from './connection.ts';
-import type { AlertRecord, Check, CheckResult, Incident, Site, SiteWithSummary } from '../types.ts';
+import type { AlertRecord, Check, CheckResult, Incident, RecentCheck, Site, SiteWithSummary } from '../types.ts';
 
 export interface SiteInput {
   name: string;
@@ -33,7 +33,30 @@ export function createRepository(pool: Pool) {
          FROM sites s JOIN vw_sites_resumo r ON r.site_id = s.id
          ORDER BY s.name`,
       );
-      return rows.map((row) => ({ ...toSite(row), incidents_7d: Number(row.incidents_7d) }) as SiteWithSummary);
+      // Últimas 30 verificações de cada site, para a barra de status e o minigráfico.
+      const [recentRows] = await pool.query<RowDataPacket[]>(
+        `SELECT site_id, ok, response_ms, checked_at FROM (
+           SELECT site_id, ok, response_ms, checked_at,
+                  ROW_NUMBER() OVER (PARTITION BY site_id ORDER BY checked_at DESC) AS posicao
+           FROM checks WHERE checked_at >= UTC_TIMESTAMP(3) - INTERVAL 1 DAY
+         ) ultimas
+         WHERE posicao <= 30
+         ORDER BY site_id, checked_at`,
+      );
+      const recent = new Map<number, RecentCheck[]>();
+      for (const r of recentRows) {
+        const list = recent.get(r.site_id) ?? [];
+        list.push({ ok: Boolean(r.ok), response_ms: r.response_ms, checked_at: r.checked_at });
+        recent.set(r.site_id, list);
+      }
+      return rows.map(
+        (row) =>
+          ({
+            ...toSite(row),
+            incidents_7d: Number(row.incidents_7d),
+            recent: recent.get(row.id) ?? [],
+          }) as SiteWithSummary,
+      );
     },
 
     async createSite(input: SiteInput): Promise<Site> {
