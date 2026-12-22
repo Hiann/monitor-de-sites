@@ -133,6 +133,7 @@ Os alertas são opcionais. Sem configuração, eles aparecem apenas no log do se
 | `PORT` | `3333` | Porta da API |
 | `DB_HOST` / `DB_PORT` | `localhost` / `3307` | Endereço do MySQL |
 | `DB_USER` / `DB_PASSWORD` / `DB_NAME` | `monitor` / — / `monitor_de_sites` | Acesso ao banco |
+| `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | `false` | Permite a autenticação do MySQL 8 sem TLS. Use `true` só no ambiente local |
 | `REQUEST_TIMEOUT_MS` | `10000` | Tempo máximo de espera por resposta |
 | `FAIL_THRESHOLD` | `2` | Falhas seguidas para considerar o site fora do ar |
 | `SCHEDULER_TICK_MS` | `5000` | A cada quanto tempo o agendador procura sites pendentes |

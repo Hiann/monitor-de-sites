@@ -13,6 +13,8 @@ export const config = {
     user: process.env.DB_USER ?? 'monitor',
     password: process.env.DB_PASSWORD ?? '',
     database: process.env.DB_NAME ?? 'monitor_de_sites',
+    // Necessário no MySQL 8 sem TLS (ex.: Docker local). Em produção prefira conexão com TLS.
+    allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true',
   },
   requestTimeoutMs: num('REQUEST_TIMEOUT_MS', 10_000),
   // Quantas falhas seguidas antes de considerar o site fora do ar.
