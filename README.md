@@ -16,7 +16,8 @@ Aplicação full stack que verifica de tempos em tempos se os sites cadastrados 
   - minigráfico do tempo de resposta em cada linha;
   - filtros (todos, no ar, fora do ar, pausados) e busca por nome ou endereço;
   - detalhes de cada site com gráfico de resposta, falhas marcadas e linha do tempo dos incidentes;
-  - cadastro e edição em janela modal, avisos de confirmação e layout responsivo.
+  - cadastro e edição em janela modal, avisos de confirmação e layout responsivo;
+  - tema escuro e claro, com a escolha salva no navegador.
 - Ações rápidas em cada site: verificar agora, pausar ou retomar, editar, abrir e remover.
 - Limpeza automática das verificações antigas (30 dias por padrão).
 
@@ -24,7 +25,7 @@ Aplicação full stack que verifica de tempos em tempos se os sites cadastrados 
 
 | Parte | Tecnologias |
 | --- | --- |
-| Front-end | React 18, TypeScript, Vite, CSS puro |
+| Front-end | React 18, TypeScript, Vite, CSS puro (fontes JetBrains Mono e Space Grotesk) |
 | Back-end | Node.js, Express, TypeScript, Zod (validação), Nodemailer |
 | Banco de dados | MySQL 8 (driver `mysql2`), migrações em SQL |
 | Testes e CI | `node:test`, GitHub Actions com MySQL |

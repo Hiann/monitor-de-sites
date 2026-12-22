@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from './api/client';
-import { IconPlus, IconPulse, IconSearch } from './components/Icons';
+import { IconPlus, IconSearch } from './components/Icons';
 import { Modal } from './components/Modal';
 import { SiteForm } from './components/SiteForm';
 import { SiteRow } from './components/SiteRow';
@@ -28,6 +28,11 @@ function Dashboard() {
   const { sites, loading, error, refresh, updatedAt } = useSites();
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'dark');
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('monitor_theme', theme);
+  }, [theme]);
   const [modal, setModal] = useState<{ mode: 'create' } | { mode: 'edit'; site: Site } | null>(null);
 
   const visible = useMemo(() => {
@@ -62,19 +67,21 @@ function Dashboard() {
     <div className="layout">
       <header className="topbar">
         <div className="brand">
-          <span className="brand__logo">
-            <IconPulse />
-          </span>
-          <div>
-            <h1>Monitor de Sites</h1>
-            <span className="muted small">Disponibilidade e tempo de resposta em tempo real</span>
+          <span className="brand__mark" aria-hidden />
+          <div className="brand__text">
+            <h1>
+              monitor<span className="accent">.</span>sites
+            </h1>
+            <span className="brand__meta">
+              <span className="brand__meta-dot" />
+              ao vivo{updatedAt ? ` · ${formatTime(updatedAt.toISOString())}` : ''}
+            </span>
           </div>
         </div>
         <div className="topbar__right">
-          <span className="live">
-            <span className="live__dot" />
-            Ao vivo{updatedAt ? ` · ${formatTime(updatedAt.toISOString())}` : ''}
-          </span>
+          <button className="theme-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+            {theme === 'dark' ? 'Claro' : 'Escuro'}
+          </button>
           <button className="btn btn--primary" onClick={() => setModal({ mode: 'create' })}>
             <IconPlus /> Adicionar site
           </button>
@@ -97,8 +104,14 @@ function Dashboard() {
           </div>
         )}
 
+        <div className="section-label">
+          <span className="accent">01</span> / visão geral
+        </div>
         <StatCards sites={sites} />
 
+        <div className="section-label">
+          <span className="accent">02</span> / sites monitorados
+        </div>
         <section className="card">
           <div className="toolbar">
             <div className="tabs" role="tablist">
@@ -149,7 +162,12 @@ function Dashboard() {
           </div>
         </section>
 
-        <footer className="footer muted small">Atualização automática a cada 15 segundos · Monitor de Sites</footer>
+        <footer className="footer">
+          <span>atualização automática a cada 15s</span>
+          <span>
+            feito por <a href="https://github.com/Hiann" target="_blank" rel="noreferrer">Hiann</a>
+          </span>
+        </footer>
       </main>
 
       <Modal open={modal !== null} title={modal?.mode === 'edit' ? 'Editar site' : 'Adicionar site'} onClose={() => setModal(null)}>
